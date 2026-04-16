@@ -10,10 +10,10 @@
 
 ```bash
 # 下载并运行安装脚本
-curl -fsSL https://raw.githubusercontent.com/rogeecn/omniroute-build/main/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/rogeecn/auto-omini/main/setup.sh | bash
 
 # 或使用 wget
-wget -qO- https://raw.githubusercontent.com/rogeecn/omniroute-build/main/setup.sh | bash
+wget -qO- https://raw.githubusercontent.com/rogeecn/auto-omini/main/setup.sh | bash
 ```
 
 脚本会自动完成以下操作：
@@ -36,10 +36,10 @@ cd OmniRoute
 
 ```bash
 # 下载开箱即用的 docker-compose.prod.yml
-wget https://raw.githubusercontent.com/rogeecn/omniroute-build/main/docker-compose.prod.yml -O docker-compose.yml
+wget https://raw.githubusercontent.com/rogeecn/auto-omini/main/docker-compose.prod.yml -O docker-compose.yml
 ```
 
-或从 [omniroute-build](https://github.com/rogeecn/omniroute-build) 仓库复制。
+或从 [auto-omini](https://github.com/rogeecn/auto-omini) 仓库复制。
 
 #### 3. 配置环境变量
 
@@ -75,5 +75,4 @@ docker compose down
 ## 📚 相关链接
 
 - [OmniRoute 原仓库](https://github.com/diegosouzapw/OmniRoute)
-- [镜像构建仓库](https://github.com/rogeecn/omniroute-build)
-- [详细文档](https://github.com/rogeecn/omniroute-build/blob/main/README_GHCR.md)
+- [镜像构建仓库](https://github.com/rogeecn/auto-omini)
