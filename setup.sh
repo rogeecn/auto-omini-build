@@ -14,7 +14,7 @@ NC='\033[0m' # No Color
 
 # URLs
 ENV_EXAMPLE_URL="https://raw.githubusercontent.com/diegosouzapw/OmniRoute/main/.env.example"
-DOCKER_COMPOSE_URL="https://raw.githubusercontent.com/rogeecn/auto-omini/main/docker-compose.prod.yml"
+DOCKER_COMPOSE_URL="https://raw.githubusercontent.com/rogeecn/auto-omini-build/main/docker-compose.prod.yml"
 
 echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
 echo -e "${GREEN}  OmniRoute 一键安装脚本${NC}"
