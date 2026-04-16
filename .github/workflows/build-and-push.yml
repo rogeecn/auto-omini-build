@@ -29,9 +29,8 @@ on:
 env:
   # 镜像仓库地址
   REGISTRY: ghcr.io
-  # 镜像名称（推送到 rogeecn 的 GHCR，使用独立仓库命名）
-  BASE_IMAGE: rogeecn/omniroute-base
-  CLI_IMAGE: rogeecn/omniroute-cli
+  # 镜像名称（推送到 rogeecn 的 GHCR）
+  IMAGE: rogeecn/omniroute
   # 原仓库信息
   ORG: diegosouzapw
   REPO: OmniRoute
@@ -91,8 +90,8 @@ jobs:
           # 检查 GHCR 中是否已存在该 tag 的镜像
           echo "Checking if image for tag $LATEST_TAG already exists..."
 
-          # 检查 base 镜像（使用新的命名格式）
-          MANIFEST=$(docker manifest inspect ${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:${LATEST_TAG} 2>/dev/null || echo "")
+          # 检查 cli 镜像
+          MANIFEST=$(docker manifest inspect ${{ env.REGISTRY }}/${{ env.IMAGE }}:${LATEST_TAG} 2>/dev/null || echo "")
 
           if [ -n "$MANIFEST" ]; then
             echo "Image for tag $LATEST_TAG already exists in GHCR"
@@ -117,11 +116,10 @@ jobs:
     steps:
       - name: Display build info
         run: |
-          echo "Building OmniRoute images..."
+          echo "Building OmniRoute CLI image..."
           echo "Tag: ${{ env.TAG_TO_BUILD }}"
           echo "Source: ${{ env.ORG }}/${{ env.REPO }}"
-          echo "Base Image: ${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}"
-          echo "CLI Image: ${{ env.REGISTRY }}/${{ env.CLI_IMAGE }}"
+          echo "Image: ${{ env.REGISTRY }}/${{ env.IMAGE }}"
 
       - name: Checkout OmniRoute repository
         uses: actions/checkout@v4
@@ -151,34 +149,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set metadata for base image
-        id: meta_base
-        run: |
-          TAG="${{ env.TAG_TO_BUILD }}"
-          echo "tags=${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:${TAG},${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:latest" >> $GITHUB_OUTPUT
-
-      - name: Build and push base image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          target: runner-base
-          push: true
-          tags: ${{ steps.meta_base.outputs.tags }}
-          labels: |
-            org.opencontainers.image.title=omniroute-base
-            org.opencontainers.image.description=OmniRoute base image - built from release ${{ env.TAG_TO_BUILD }}
-            org.opencontainers.image.version=${{ env.TAG_TO_BUILD }}
-            build.tag=${{ env.TAG_TO_BUILD }}
-            org.opencontainers.image.source=https://github.com/${{ env.ORG }}/${{ env.REPO }}
-          cache-from: type=gha,scope=base-${{ env.TAG_TO_BUILD }}
-          cache-to: type=gha,mode=max,scope=base-${{ env.TAG_TO_BUILD }}
-          provenance: false
-
       - name: Set metadata for CLI image
         id: meta_cli
         run: |
           TAG="${{ env.TAG_TO_BUILD }}"
-          echo "tags=${{ env.REGISTRY }}/${{ env.CLI_IMAGE }}:${TAG},${{ env.REGISTRY }}/${{ env.CLI_IMAGE }}:latest" >> $GITHUB_OUTPUT
+          echo "tags=${{ env.REGISTRY }}/${{ env.IMAGE }}:${TAG},${{ env.REGISTRY }}/${{ env.IMAGE }}:latest" >> $GITHUB_OUTPUT
 
       - name: Build and push CLI image
         uses: docker/build-push-action@v6
@@ -208,13 +183,9 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "## 推送到 GHCR 的镜像" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### 基础镜像" >> $GITHUB_STEP_SUMMARY
-          echo "- \`docker pull ${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:${TAG}\` - Release ${TAG}" >> $GITHUB_STEP_SUMMARY
-          echo "- \`docker pull ${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:latest\` - 最新版本" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
           echo "### CLI 镜像" >> $GITHUB_STEP_SUMMARY
-          echo "- \`docker pull ${{ env.REGISTRY }}/${{ env.CLI_IMAGE }}:${TAG}\` - Release ${TAG}" >> $GITHUB_STEP_SUMMARY
-          echo "- \`docker pull ${{ env.REGISTRY }}/${{ env.CLI_IMAGE }}:latest\` - 最新版本" >> $GITHUB_STEP_SUMMARY
+          echo "- \`docker pull ${{ env.REGISTRY }}/${{ env.IMAGE }}:${TAG}\` - Release ${TAG}" >> $GITHUB_STEP_SUMMARY
+          echo "- \`docker pull ${{ env.REGISTRY }}/${{ env.IMAGE }}:latest\` - 最新版本" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "## 使用方法" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -225,8 +196,8 @@ jobs:
           echo "# docker-compose.ghcr.yml 示例" >> $GITHUB_STEP_SUMMARY
           echo "services:" >> $GITHUB_STEP_SUMMARY
           echo "  omniroute:" >> $GITHUB_STEP_SUMMARY
-          echo "    image: ${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:${TAG}" >> $GITHUB_STEP_SUMMARY
-          echo "    # 或使用 latest: image: ${{ env.REGISTRY }}/${{ env.BASE_IMAGE }}:latest" >> $GITHUB_STEP_SUMMARY
+          echo "    image: ${{ env.REGISTRY }}/${{ env.IMAGE }}:${TAG}" >> $GITHUB_STEP_SUMMARY
+          echo "    # 或使用 latest: image: ${{ env.REGISTRY }}/${{ env.IMAGE }}:latest" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
   summary:

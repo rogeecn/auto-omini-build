@@ -38,10 +38,10 @@ echo ""
 
 # Step 2: Download docker-compose.prod.yml
 echo -e "${YELLOW}[2/2]${NC} 下载 docker-compose.prod.yml..."
-if curl -s -o docker-compose.prod.yml "$DOCKER_COMPOSE_URL"; then
-    echo -e "${GREEN}  ✓ docker-compose.prod.yml 下载成功${NC}"
+if curl -s -o docker-compose.yml "$DOCKER_COMPOSE_URL"; then
+    echo -e "${GREEN}  ✓ docker-compose.yml 下载成功${NC}"
 else
-    echo -e "${RED}  ✗ docker-compose.prod.yml 下载失败${NC}"
+    echo -e "${RED}  ✗ docker-compose.yml 下载失败${NC}"
     exit 1
 fi
 echo ""
@@ -55,11 +55,11 @@ echo -e "  1. 编辑 .env 文件，配置你的密钥:"
 echo -e "     ${GREEN}nano .env${NC}  或  ${GREEN}vim .env${NC}"
 echo ""
 echo -e "  2. 启动服务:"
-echo -e "     ${GREEN}docker compose -f docker-compose.prod.yml up -d${NC}"
+echo -e "     ${GREEN}docker compose up -d${NC}"
 echo ""
 echo -e "  3. 查看日志:"
-echo -e "     ${GREEN}docker compose -f docker-compose.prod.yml logs -f${NC}"
+echo -e "     ${GREEN}docker compose logs -f${NC}"
 echo ""
 echo -e "  4. 停止服务:"
-echo -e "     ${GREEN}docker compose -f docker-compose.prod.yml down${NC}"
+echo -e "     ${GREEN}docker compose down${NC}"
 echo ""

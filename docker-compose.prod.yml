@@ -15,7 +15,7 @@
 services:
   omniroute:
     container_name: omniroute
-    image: ghcr.io/rogeecn/omniroute-cli:latest
+    image: ghcr.io/rogeecn/omniroute:latest
     pull_policy: always
     restart: unless-stopped
     stop_grace_period: 40s
@@ -29,7 +29,7 @@ services:
     ports:
       - "${PROD_DASHBOARD_PORT:-20128}:${DASHBOARD_PORT:-${PORT:-20128}}"
     volumes:
-      - omniroute-prod-data:/app/data
+      - ./data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
       test: ["CMD", "node", "healthcheck.mjs"]
@@ -37,7 +37,3 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
-
-volumes:
-  omniroute-prod-data:
-    name: omniroute-prod-data
