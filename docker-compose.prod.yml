@@ -1,0 +1,43 @@
+# ──────────────────────────────────────────────────────────────────────
+#  OmniRoute — Docker Compose (Production Snapshot)
+#  Modified to use GHCR pre-built images
+# ──────────────────────────────────────────────────────────────────────
+#
+#  Isolated production instance running on port 20130.
+#  Uses pre-built images from ghcr.io/rogeecn/omniroute-cli
+#
+#  Usage:
+#    docker compose -f docker-compose.prod.yml up -d
+#    docker compose -f docker-compose.prod.yml down
+#    docker compose -f docker-compose.prod.yml logs -f
+# ──────────────────────────────────────────────────────────────────────
+
+services:
+  omniroute:
+    container_name: omniroute
+    image: ghcr.io/rogeecn/omniroute-cli:latest
+    pull_policy: always
+    restart: unless-stopped
+    stop_grace_period: 40s
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - PORT=${PORT:-20128}
+      - DASHBOARD_PORT=${DASHBOARD_PORT:-${PORT:-20128}}
+      - HOSTNAME=0.0.0.0
+      - DATA_DIR=/app/data
+    ports:
+      - "${PROD_DASHBOARD_PORT:-20128}:${DASHBOARD_PORT:-${PORT:-20128}}"
+    volumes:
+      - omniroute-prod-data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  omniroute-prod-data:
+    name: omniroute-prod-data
