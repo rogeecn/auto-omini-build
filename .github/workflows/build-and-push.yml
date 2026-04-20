@@ -127,6 +127,34 @@ jobs:
           repository: ${{ env.ORG }}/${{ env.REPO }}
           ref: refs/tags/${{ env.TAG_TO_BUILD }}
           fetch-depth: 0
+          path: omniroute-source
+
+      - name: Apply Dockerfile patch
+        run: |
+          cd omniroute-source
+          # Create fixed Dockerfile: copy scripts BEFORE npm install
+          # The original uses node:24.14.1-trixie-slim which may have compatibility issues
+          # Fixed order: copy scripts files right after package*.json to support postinstall
+          python3 << 'EOF'
+          import re
+
+          with open('Dockerfile', 'r') as f:
+            content = f.read()
+
+          # Find where "COPY package*.json" is and add scripts copy after it
+          pattern = r'(^(COPY package\*\.json \.\/)$)'
+          replacement = r'\1\nCOPY scripts/*.mjs ./scripts/'
+
+          content = re.sub(pattern, replacement, content, flags=re.MULTILINE)
+
+          with open('Dockerfile', 'w') as f:
+            f.write(content)
+          print("Successfully patched Dockerfile")
+          print("Modified lines:")
+          lines = content.split('\n')
+          for i, line in enumerate(lines[4:9], start=5):
+            print(f"{i}: {line[:60] if len(line) > 60 else line}")
+          EOF
 
       - name: Verify tag
         run: |
@@ -158,7 +186,7 @@ jobs:
       - name: Build and push CLI image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./omniroute-source
           target: runner-cli
           push: true
           tags: ${{ steps.meta_cli.outputs.tags }}
